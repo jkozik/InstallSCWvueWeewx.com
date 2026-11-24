@@ -1,0 +1,56 @@
+# InstallSCWvueWeewx.com
+
+Saratoga weather template site for **new.sancapweather.com** (Sanibel, Florida), fed by **WeeWX**
+from a Davis **Vantage Vue** station.
+
+This repository is built the same way as [InstallNwRtlSdr.com](https://github.com/jkozik/InstallNwRtlSdr.com)
+(Saratoga Base-USA + WEEWX-plugin), using the site settings from
+[InstallSCWvue.com](https://github.com/jkozik/InstallSCWvue.com) (the older Cumulus-based sancapweather.com).
+
+- Image: `jkozik/scwvueweewx.com`, `FROM php:8.4-apache`
+- Local port: `8087` (8084 = scwvue.com, 8085 = nw.com, 8086 = nwrtlsdr.com)
+
+## Weather data share
+
+WeeWX ftps its output (`clientraw*.txt`, `WEEWXtags.php`, `gauge-data.txt`, `NOAA/`, graph `.png`s)
+to the ftp server at 192.168.100.153. That directory is NFS mounted on the docker host:
+
+```
+# /etc/fstab
+192.168.100.153:/home/nfs/weather-stations/sancapvueweewx/public_html  /mnt/weewxscwvue_share  nfs  defaults,_netdev  0 0
+```
+
+The server exports the parent `/home/nfs/weather-stations` to 192.168.100.0/24, so the subdirectory mounts directly.
+
+```bash
+sudo mkdir -p /mnt/weewxscwvue_share
+sudo mount /mnt/weewxscwvue_share
+ls /mnt/weewxscwvue_share      # expect clientraw.txt, WEEWXtags.php, gauge-data.txt, NOAA/, *.png
+```
+
+Inside the container the share is `/var/www/html/mount`, and `customizeSettings.sh` points the
+template at `./mount/...`.
+
+## Build and run
+
+```bash
+docker compose build --no-cache --pull
+docker compose up -d
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8087/index.php
+```
+
+The build log is long. Look for `sed:` / `mv:` errors from `customizeSettings.sh` and test the
+pages for PHP `Deprecated` / `Warning` output after each Saratoga release.
+
+## customizeSettings.sh
+
+Started from the InstallNwRtlSdr.com script (WeeWX paths, PHP 8 fixes, davcon WD mode, Steel
+Gauges reading `gauge-data.txt`) with the InstallSCWvue.com site values swapped in:
+
+- SanCapWeather.com, Sanibel FL, lat/long, `America/New_York`, NWS zone FLZ165 / county FLC071,
+  radar TBW, METAR KFMY plus the nearby SW Florida METAR list, the SanCap external links menu
+- Vantage Vue station-specific changes:
+  - `$SITE['UV']` / `$SITE['SOLAR']` = false, Steel Gauges UV and Solar gauges off
+  - davcon console set to `VUE` (menu caption "Vue Console"), `$vp2Plus = 'N'`
+  - `ajax-gizmo.php`: default `$VPuv` to `'--'` (WEEWXtags.php does not define it without a UV sensor)
+- Extra pages: `wxtides.php` (Captiva Sound tides), `wxweatherlink.php`, `wxwebcam.php` (from InstallSCWvue.com)

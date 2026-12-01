@@ -50,7 +50,6 @@ include("menubar.php");
         <h1><?php langtrans('Web Cam'); ?></h1>
 <img src="/mount/webcam/sancap-bayou-view.jpg" border="0" width="640" height="360" alt="Bayou view from the deck, updated every 5 minutes">
     <p></p>
-#<img src="http://napervilleweather.com/mount/webcam/fixed2.jpg" border="0" width="320" height="240">
 
 
 

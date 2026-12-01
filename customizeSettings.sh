@@ -47,6 +47,11 @@ grep -q 'WDdateMDY' Settings-weather.php || \
 echo "Customize include-wxstatus.php: WeeWX clientraw.txt updates every 5 min archive, not realtime"
 sed -i '/WXsoftware.. == .WEEWX. and isset(\$SITE\[.clientrawfile/,+1s/\$SITE\[\x27clientrawfile\x27\],60+30,/$SITE[\x27clientrawfile\x27],60*5+15,/' include-wxstatus.php
 
+echo "Customize include-wxstatus.php: WeeWX NOAA reports are regenerated every 15 min, not every 5"
+# The template expects NOAA-YYYY-MM.txt to be at most 5:15 old; this station's WeeWX skin
+# writes the NOAA files every 15 minutes, so allow 15:15 before showing "NOT Current".
+sed -i 's/\$SITE\[\x27NOAAdir\x27\]\.\$WEEWXnoaaFile,60\*5+15,/$SITE[\x27NOAAdir\x27].$WEEWXnoaaFile,60*15+15,/' include-wxstatus.php
+
 echo "Customize check-fetch-times.php: strip :port from HTTP_HOST before gethostbyaddr()"
 grep -q "preg_replace('/:\\\\d+\$/'" check-fetch-times.php || \
   sed -i "/\$ourIP = gethostbyname(\$ourHost);/i\\\\t\t\$ourHost = preg_replace('/:\\\\d+\$/','',\$ourHost);" check-fetch-times.php

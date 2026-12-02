@@ -53,4 +53,6 @@ Gauges reading `gauge-data.txt`) with the InstallSCWvue.com site values swapped 
   - `$SITE['UV']` / `$SITE['SOLAR']` = false, Steel Gauges UV and Solar gauges off
   - davcon console set to `VUE` (menu caption "Vue Console"), `$vp2Plus = 'N'`
   - `ajax-gizmo.php`: default `$VPuv` to `'--'` (WEEWXtags.php does not define it without a UV sensor)
+- `wxstatus.php`: the WeeWX NOAA report age limit is 24h+15m (the template's Cumulus value) instead of 5:15.
+  WeeWX only uploads the NOAA files when their contents change, so a 20-60 minute age is normal.
 - Extra pages: `wxtides.php` (Captiva Sound tides), `wxweatherlink.php`, `wxwebcam.php` (from InstallSCWvue.com)

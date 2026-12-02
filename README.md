@@ -1,14 +1,28 @@
 # InstallSCWvueWeewx.com
 
-Saratoga weather template site for **new.sancapweather.com** (Sanibel, Florida), fed by **WeeWX**
-from a Davis **Vantage Vue** station.
+Saratoga weather template site for **https://sancapweather.com** (and www) in Sanibel, Florida, fed by **WeeWX**
+from a Davis **Vantage Vue** station. It replaced the Cumulus-based site on 2026-12-01.
 
 This repository is built the same way as [InstallNwRtlSdr.com](https://github.com/jkozik/InstallNwRtlSdr.com)
 (Saratoga Base-USA + WEEWX-plugin), using the site settings from
 [InstallSCWvue.com](https://github.com/jkozik/InstallSCWvue.com) (the older Cumulus-based sancapweather.com).
 
-- Image: `jkozik/scwvueweewx.com`, `FROM php:8.4-apache`
-- Local port: `8087` (8084 = scwvue.com, 8085 = nw.com, 8086 = nwrtlsdr.com)
+- Image: `jkozik/scwvueweewx.com`, `FROM php:8.4-apache`. Docker Hub has version tags only (`v1.0`, `v1.1`, `v1.2`, ...).
+- **Production:** Kubernetes cluster (deployment `scwvueweewx`), reached through the Cloudflare
+  **homelan** tunnel: `sancapweather.com` / `www` → `http://192.168.100.209:30458` (the cluster
+  port is shared and routed by Host header).
+- **Local testing only:** `docker compose` on port `8087` (8084 = scwvue.com, 8085 = nw.com, 8086 = nwrtlsdr.com).
+  It was the first test site, new.sancapweather.com, until the cluster took over. Bring it up only to test a build.
+- Webcam: `/mount/webcam/sancap-bayou-view.jpg` and `camera_status.txt` are uploaded every 5 minutes by the
+  `ringcam` cron job on 192.168.100.128 (picture from Home Assistant/ring-mqtt on osprey) by FTP to the cluster.
+
+## Release steps
+1. Change files and commit.
+2. `docker build --no-cache --pull -t jkozik/scwvueweewx.com:vX.Y .`
+3. Test it locally against the live share, e.g.
+   `docker run --rm -d --name scw-test -p 8097:80 -v /mnt/weewxscwvue_share:/var/www/html/mount jkozik/scwvueweewx.com:vX.Y`,
+   then load the pages and look for PHP `Deprecated` / `Warning` output.
+4. `docker push jkozik/scwvueweewx.com:vX.Y`, then update the image tag of the cluster deployment.
 
 ## Weather data share
 
